@@ -64,10 +64,10 @@
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { UserOutlined, LockOutlined } from '@ant-design/icons-vue'
-import { useUserStore } from '@/store'
+//import { useUserStore } from '@/store'
 
 const router = useRouter()
-const userStore = useUserStore()
+//const userStore = useUserStore()
 const loading = ref(false)
 
 const formState = reactive({
@@ -86,16 +86,50 @@ const rules = {
   ]
 }
 
+// const handleLogin = async () => {
+//   loading.value = true
+//   try {
+//     const success = await userStore.userLogin({
+//       username: formState.username,
+//       password: formState.password
+//     })
+//     if (success) {
+//       router.push('/dashboard')
+//     }
+//   } finally {
+//     loading.value = false
+//   }
+// }
 const handleLogin = async () => {
   loading.value = true
   try {
-    const success = await userStore.userLogin({
-      username: formState.username,
-      password: formState.password
+    // 向后端API发送登录请求
+    const response = await fetch('http://localhost:8081/api/user/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        username: formState.username,
+        password: formState.password
+      })
     })
-    if (success) {
+    
+    const result = await response.json()
+    
+    if (response.ok) {
+      // 登录成功，跳转到仪表板
       router.push('/dashboard')
+    } else {
+      // 处理登录失败的情况
+      console.error('登录失败:', result.message)
+      // 可以添加错误提示给用户
+      alert(result.message || '登录失败')
     }
+  } catch (error) {
+    console.error('网络错误:', error)
+    // 添加网络错误提示
+    alert('网络连接失败，请稍后重试')
   } finally {
     loading.value = false
   }

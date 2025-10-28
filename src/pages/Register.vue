@@ -23,17 +23,6 @@
           </a-input>
         </a-form-item>
 
-        <a-form-item label="邮箱" name="email">
-          <a-input
-            v-model:value="formState.email"
-            placeholder="请输入邮箱"
-            size="large"
-          >
-            <template #prefix>
-              <MailOutlined />
-            </template>
-          </a-input>
-        </a-form-item>
 
         <a-form-item label="密码" name="password">
           <a-input-password
@@ -83,16 +72,14 @@
 <script setup>
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { UserOutlined, LockOutlined, MailOutlined } from '@ant-design/icons-vue'
-import { useUserStore } from '@/store'
+import { UserOutlined, LockOutlined, } from '@ant-design/icons-vue'
+
 
 const router = useRouter()
-const userStore = useUserStore()
 const loading = ref(false)
-
 const formState = reactive({
   username: '',
-  email: '',
+  
   password: '',
   confirmPassword: ''
 })
@@ -122,10 +109,7 @@ const rules = {
     { required: true, message: '请输入用户名', trigger: 'blur' },
     { min: 3, message: '用户名至少3个字符', trigger: 'blur' }
   ],
-  email: [
-    { required: true, message: '请输入邮箱', trigger: 'blur' },
-    { type: 'email', message: '请输入有效的邮箱地址', trigger: 'blur' }
-  ],
+ 
   password: [
     { required: true, validator: validatePassword, trigger: 'blur' }
   ],
@@ -134,17 +118,35 @@ const rules = {
   ]
 }
 
+
 const handleRegister = async () => {
   loading.value = true
   try {
-    const success = await userStore.userRegister({
-      username: formState.username,
-      email: formState.email,
-      password: formState.password
+    // 向后端API发送注册请求
+    const response = await fetch('http://localhost:8081/api/user/register', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        username: formState.username,
+        password: formState.password
+      })
     })
-    if (success) {
+    
+    const result = await response.json()
+    
+    if (response.ok) {
+      // 注册成功，跳转到登录页面
       router.push('/login')
+    } else {
+      // 处理注册失败的情况
+      console.error('注册失败:', result.message)
+      // 可以添加错误提示
     }
+  } catch (error) {
+    console.error('网络错误:', error)
+    // 可以添加网络错误提示
   } finally {
     loading.value = false
   }
@@ -157,7 +159,11 @@ const handleRegister = async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+  background-image: url('/src/assets/zcbj.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 .register-box {

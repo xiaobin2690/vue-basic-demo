@@ -113,13 +113,13 @@ const handleUserMenuClick = ({ key }) => {
   min-height: 100vh;
 }
 
-.header {
+ .header {
   display: flex;
   align-items: center;
   padding: 0 24px;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-}
+}  
 
 .logo {
   display: flex;
